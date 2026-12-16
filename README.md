@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RLS Visualizer
 
-## Getting Started
+A PostgreSQL Row Level Security (RLS) policy visualizer and auditor. Connect to any Postgres database and get a visual breakdown of which roles can access which tables, filtered by CRUD operation.
 
-First, run the development server:
+## Features
+
+- **Access Matrix** — grid of roles × tables × commands, showing `open` / `conditional` / `denied` verdicts at a glance
+- **Security Audit** — highlights tables with no RLS, overly-permissive policies, and roles with unexpected access
+- **Policy Browser** — searchable list of all policies with their USING and WITH CHECK expressions
+- **Inherited roles** — BFS through `inherit=true` membership edges so access is computed correctly for role hierarchies
+- **Inline filters** — hover the column headers to filter by table name, RLS on/off, verdict (open/conditional/deny), and CRUD command
+
+## How it works
+
+1. Paste a Postgres connection string and hit Connect
+2. The server queries `pg_catalog` for roles, memberships, tables, policies, and grants
+3. Access verdicts are computed locally in the browser for each (role, table, command) triple:
+   - `open` — role has the grant and no applicable policy restricts it (or RLS is off)
+   - `conditional` — role has the grant and a PERMISSIVE policy with a predicate applies
+   - `denied` — no grant, or RLS is enabled with no matching policy
+
+The connection string is never stored — it lives only for the duration of the introspection request.
+
+## Stack
+
+- [Next.js](https://nextjs.org) App Router
+- [Tailwind CSS v4](https://tailwindcss.com)
+- [node-postgres](https://node-postgres.com) (`pg`)
+
+## Running locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) and paste a `postgres://` connection string.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+SSL is enabled by default; append `?sslmode=disable` to the connection string for local databases.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploying
 
-## Learn More
+The `/api/introspect` route runs server-side Node.js to connect to Postgres, so this app requires a Node.js host — it cannot be deployed as a static site. [Vercel](https://vercel.com) is the simplest option:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npx vercel
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Or deploy to any platform that supports Next.js (Railway, Render, Fly.io, etc.).
