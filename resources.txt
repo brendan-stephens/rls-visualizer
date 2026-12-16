@@ -1,0 +1,19 @@
+I want to create a RLS Policy visualizer and manager.
+You should be able to select between roles (and users if auth table)  and visually see what they have access to (tables, functions, ...)
+You should also be able to see by crud operation.
+We want to be able to identify where anon or other roles may have undesired access. 
+We want to suggest policy rewrites for efficiency and best practices
+Users will supply a connection string to the database.  
+
+Here's some sources of inspiration. 
+# Projects
+https://github.com/neptunestation-org/more_ls/tree/main
+https://github.com/constructive-io/constructive/tree/main/packages/safegres
+https://github.com/pgrls/pgrls
+
+# Notes
+https://planetscale.com/blog/rls-sounds-great-until-it-isnt
+https://supabase.com/docs/guides/database/postgres/roles
+
+# Output
+https://claude.ai/artifact/5iGJ6Cead2qiyvEf8wfDCw?sk=hkRrbFBS9e54k7qplMqwTA
